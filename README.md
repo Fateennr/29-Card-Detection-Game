@@ -26,44 +26,52 @@ Given a video recording, the system aims to identify:
 
 The project explores a multi-stage computer vision pipeline.
 
-```text
-             Input Video
-                  |
-                  v
-         Card Localization
-             YOLO-OBB
-                  |
-                  v
-        Perspective Correction
-              OpenCV
-                  |
-                  v
-          Feature Extraction
-             DINOv2
-                  |
-                  v
-          Similarity Search
-              FAISS
-                  |
-                  v
-           Card Recognition
-                  |
-                  v
-          Object Tracking
-             ByteTrack
-                  |
-                  v
-       Temporal Majority Voting
-                  |
-                  v
-       Structured Card Detections
-                  |
-                  v
-       Game State Reconstruction
-          (Game Rule Engine)
-                  |
-                  v
-       Tricks, Winners and Scores
+## Project Architecture
+
+The system follows a multi-stage computer vision pipeline to transform raw gameplay footage into structured card detections and game-state information.
+
+```mermaid
+flowchart TD
+    A["Input Video<br/>Overhead RGB Footage"] --> B["Frame Extraction"]
+
+    B --> C["Card Localization<br/>YOLO-OBB"]
+
+    C --> D["Perspective Correction<br/>OpenCV"]
+
+    D --> E["Feature Extraction<br/>DINOv2 Small"]
+
+    E --> F["Embedding Generation<br/>Full Card + Corner Features"]
+
+    F --> G["Similarity Search<br/>FAISS"]
+
+    H["Reference Card Database<br/>32 Card Classes"] --> G
+
+    G --> I["Card Classification"]
+
+    I --> J["Object Tracking<br/>ByteTrack"]
+
+    J --> K["Temporal Consistency<br/>Sliding-Window Weighted Voting"]
+
+    K --> L["Structured Card Detections"]
+
+    L --> M["Game State Reconstruction"]
+
+    M --> N["Trick Identification"]
+    M --> O["Trump Detection & Reveal"]
+    M --> P["Game Event Detection"]
+
+    N --> Q["Game Rule Engine"]
+    O --> Q
+    P --> Q
+
+    Q --> R["Trick Winners & Team Scores"]
+    Q --> S["Final Bid Outcome"]
+
+    style A fill:#dbeafe,stroke:#2563eb,color:#172554
+    style G fill:#fef3c7,stroke:#d97706,color:#78350f
+    style Q fill:#dcfce7,stroke:#16a34a,color:#14532d
+    style R fill:#dcfce7,stroke:#16a34a,color:#14532d
+    style S fill:#dcfce7,stroke:#16a34a,color:#14532d
 ```
 
 ## Methodology
